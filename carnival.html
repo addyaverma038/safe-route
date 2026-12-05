@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRoute – Smart Student Safety Platform</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Crisp Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'ping-slow': 'ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle map grid background */
+        .campus-map-bg {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Smooth transitions */
+        .tab-content {
+            transition: opacity 0.2s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none flex items-center gap-2">
+                        SafeRoute
+                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Campus Live</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Smart Student Safety Platform</p>
+                </div>
+            </div>
+
+            <!-- Right Side Student Profile & Quick Medical ID Trigger -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button onclick="openResponderModal()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+                    <i class="fa-solid fa-notes-medical"></i>
+                    <span>Responder Medical ID</span>
+                </button>
+                
+                <div class="flex items-center gap-2.5 pl-2 sm:border-l border-slate-200">
+                    <div class="text-right hidden md:block">
+                        <p class="text-xs font-semibold text-slate-800">Aarav Sharma</p>
+                        <p class="text-[11px] text-slate-500">ID: #STU-2026-884</p>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 font-bold text-sm">
+                        AS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner (Dynamic Feedback) -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8">
+        
+        <!-- FEATURE 1: Emergency Contact Shortcut & SOS Bar -->
+        <section aria-label="Emergency Quick Actions" class="mb-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    
+                    <!-- Left: One-Tap SOS Button -->
+                    <div class="flex items-center gap-4">
+                        <button onclick="triggerSOS()" class="relative group flex items-center gap-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 active:scale-95 text-white px-5 py-3.5 rounded-2xl font-bold shadow-lg shadow-rose-200 transition-all cursor-pointer shrink-0">
+                            <span class="relative flex h-3.5 w-3.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-white"></span>
+                            </span>
+                            <span class="tracking-wide text-sm sm:text-base">SOS EMERGENCY</span>
+                        </button>
+                        <div>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-800">Immediate Distress Alert</p>
+                            <p class="text-xs text-slate-500">Broadcasts live GPS + audio alert to Campus Security & Mom (3s cancel window).</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick-Dial Shortcuts -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:w-auto w-full">
+                        <!-- Campus Security -->
+                        <button onclick="triggerQuickCall('Campus Security Patrol', 'Ext. 555-0199 • Dispatch Gate 1', 'indigo')" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 transition text-left group">
+                            <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-building-shield"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">Campus Security</p>
+                                <p class="text-[11px] text-slate-500 truncate">24/7 Escort & Patrol</p>
+                            </div>
+                        </button>
+
+                        <!-- Local Emergency 112/911 -->
+                        <button onclick="triggerQuickCall('Emergency Dispatch (112 / 911)', 'Priority Police & Ambulance Line', 'rose')" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition text-left group">
+                            <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">Police / EMS (112)</p>
+                                <p class="text-[11px] text-slate-500 truncate">Instant Emergency Call</p>
+                            </div>
+                        </button>
+
+                        <!-- Trusted Family Contact -->
+                        <button onclick="triggerQuickCall('Priya Sharma (Mom)', '+91 98765-43210 • Primary Guardian', 'emerald')" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 transition text-left group">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">Call Mom (Guardian)</p>
+                                <p class="text-[11px] text-slate-500 truncate">Auto-shares trip status</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mobile Tab Switcher (Visible on Mobile/Tablet for clean navigation, Desktop shows full grid) -->
+        <div class="flex lg:hidden bg-white p-1.5 rounded-xl border border-slate-200 mb-5 shadow-sm overflow-x-auto gap-1">
+            <button onclick="switchMobileTab('all')" id="mob-tab-all" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">All Features</button>
+            <button onclick="switchMobileTab('trip')" id="mob-tab-trip" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">Live Trip</button>
+            <button onclick="switchMobileTab('medical')" id="mob-tab-medical" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">Medical ID</button>
+            <button onclick="switchMobileTab('report')" id="mob-tab-report" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">Safety Feed</button>
+        </div>
+
+        <!-- Main Responsive Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT / CENTER COLUMN (7 cols on desktop): Voluntary Location Sharing + Safe Arrival Notifications -->
+            <div id="panel-trip" class="lg:col-span-7 space-y-6">
+                
+                <!-- FEATURE 2: Voluntary Location Sharing & Live Route Tracker -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i class="fa-solid fa-location-crosshairs text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Voluntary Location Sharing</h2>
+                                <p class="text-xs text-slate-500">You control when family sees your live campus route</p>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Toggle Switch -->
+                        <label class="inline-flex items-center cursor-pointer select-none bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+                            <input type="checkbox" id="share-location-toggle" class="sr-only peer" checked onchange="toggleLocationSharing()">
+                            <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                            <span id="share-status-label" class="ms-3 text-xs font-bold text-emerald-700">Sharing Live</span>
+                        </label>
+                    </div>
+
+                    <!-- Simulated Interactive Campus Map & Route Card -->
+                    <div class="p-5">
+                        <div id="live-map-container" class="relative rounded-2xl border border-slate-200 campus-map-bg p-4 sm:p-5 overflow-hidden transition-all duration-300">
+                            
+                            <!-- Top Map Telemetry Badges -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-6 relative z-10">
+                                <div id="live-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm">
+                                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                                    <span>GPS Active • High Accuracy</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-xs font-medium text-slate-700 shadow-xs">
+                                        <i class="fa-solid fa-battery-three-quarters text-emerald-600"></i> 84%
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur border border-slate-200 text-xs font-medium text-slate-700 shadow-xs">
+                                        <i class="fa-solid fa-person-walking text-indigo-600"></i> <span id="eta-badge">6 mins ETA</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Stylized SVG Campus Route Path -->
+                            <div class="relative my-4 py-4 px-2">
+                                <svg class="w-full h-24 overflow-visible" viewBox="0 0 400 80" preserveAspectRatio="none">
+                                    <!-- Background dashed route -->
+                                    <path d="M 30 60 Q 140 10, 220 45 T 370 25" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 8"/>
+                                    <!-- Active completed route -->
+                                    <path id="active-route-path" d="M 30 60 Q 140 10, 220 45" fill="none" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>
+                                </svg>
+
+                                <!-- Origin Pin -->
+                                <div class="absolute left-2 bottom-1 flex flex-col items-start">
+                                    <div class="bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm text-[11px] font-semibold text-slate-700 mb-1">
+                                        Central Library
+                                    </div>
+                                    <div class="w-4 h-4 rounded-full bg-slate-400 border-2 border-white shadow"></div>
+                                </div>
+
+                                <!-- Current Student Moving Marker -->
+                                <div id="student-marker" class="absolute left-[52%] top-[38%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-500">
+                                    <div class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg shadow-md text-[11px] font-bold mb-1 whitespace-nowrap">
+                                        You (Oak Quad)
+                                    </div>
+                                    <div class="relative flex items-center justify-center">
+                                        <span class="animate-ping-slow absolute inline-flex h-7 w-7 rounded-full bg-indigo-400 opacity-60"></span>
+                                        <div class="w-4 h-4 rounded-full bg-indigo-600 border-2 border-white shadow-md"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Destination Pin -->
+                                <div class="absolute right-2 top-0 flex flex-col items-end">
+                                    <div class="bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg shadow-sm text-[11px] font-bold text-emerald-800 mb-1" id="map-dest-label">
+                                        North Hall Dorms
+                                    </div>
+                                    <div class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow"></div>
+                                </div>
+                            </div>
+
+                            <!-- Copyable Live Tracking Link Bar -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-white/80 backdrop-blur p-3 rounded-xl">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid fa-link text-indigo-500 text-xs shrink-0"></i>
+                                    <input type="text" id="tracking-link-input" readonly value="https://saferoute.campus/track/aarav-884-live" class="bg-transparent text-xs text-slate-600 font-mono w-full focus:outline-none truncate">
+                                </div>
+                                <button onclick="copyTrackingLink()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>Copy Live Link</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FEATURE 3: Safe Arrival Notifications & Walk Check-In -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i class="fa-solid fa-house-circle-check text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Safe Arrival Notifications</h2>
+                                <p class="text-xs text-slate-500">One-tap check-in alerts your family automatically</p>
+                            </div>
+                        </div>
+                        <span id="walk-status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                            Trip in Progress
+                        </span>
+                    </div>
+
+                    <!-- Destination Selector & Action Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+                        <div class="sm:col-span-5">
+                            <label for="destination-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Select Destination</label>
+                            <select id="destination-select" onchange="updateDestination()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                                <option value="North Hall Dorms" data-eta="6 mins">North Hall Dorms</option>
+                                <option value="Engineering Lab Block B" data-eta="9 mins">Engineering Lab Block B</option>
+                                <option value="Campus Metro Gate 2" data-eta="12 mins">Campus Metro Gate 2</option>
+                                <option value="Student Dining Commons" data-eta="4 mins">Student Dining Commons</option>
+                                <option value="Off-Campus Apartment 4B" data-eta="15 mins">Off-Campus Apartment 4B</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+                            <button onclick="startSafeWalk()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-route"></i>
+                                <span>Start New Walk</span>
+                            </button>
+                            <button onclick="confirmSafeArrival()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-100 transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>I've Arrived Safely</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timestamped Arrival & Notification Log -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-700">Trusted Contact Notification Log</span>
+                            <span class="text-[11px] text-slate-400">Auto-synced via SMS & Push</span>
+                        </div>
+                        <ul id="arrival-log-list" class="space-y-2 max-h-36 overflow-y-auto pr-1">
+                            <li class="flex items-start justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-paper-plane text-indigo-500"></i>
+                                    <span class="text-slate-700">Started walk from <strong>Central Library</strong> to <strong>North Hall Dorms</strong></span>
+                                </div>
+                                <span class="text-[11px] text-slate-400 shrink-0">7:47 PM</span>
+                            </li>
+                            <li class="flex items-start justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                                    <span class="text-slate-700">Arrived safely at <strong>Central Library</strong> • Notified Mom</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400 shrink-0">5:15 PM</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN (5 cols on desktop): Emergency Medical Info + Campus Safety Reporting -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- FEATURE 4: Emergency Medical & Student ID Card -->
+                <div id="panel-medical" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                <i class="fa-solid fa-id-card-clip text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Emergency Info Card</h2>
+                                <p class="text-xs text-slate-500">Accessible to campus medics & responders</p>
+                            </div>
+                        </div>
+                        <button onclick="openResponderModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-expand"></i>
+                            <span>Full Screen</span>
+                        </button>
+                    </div>
+
+                    <!-- Vital Medical Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-3">
+                        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-100">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">Blood Group</span>
+                            <span class="text-lg font-extrabold text-slate-900">O+ Positive</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">Known Allergies</span>
+                            <span class="text-sm font-bold text-slate-900">Penicillin, Peanuts</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Campus Residence</span>
+                            <span class="text-xs font-bold text-slate-800">North Hall, Room 312B</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Primary ICE Contact</span>
+                            <span class="text-xs font-bold text-slate-800">Priya Sharma (+91 98765-43210)</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between gap-2">
+                        <p class="text-xs text-slate-700">
+                            <strong class="text-indigo-900">Medical Note:</strong> Carries EpiPen in backpack front pocket. Mild exercise-induced asthma.
+                        </p>
+                        <button onclick="copyMedicalSummary()" class="p-2 rounded-lg bg-white hover:bg-indigo-100 text-indigo-600 border border-indigo-200 shrink-0 transition cursor-pointer" title="Copy Medical Info">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FEATURE 5: Campus Safety Reporting & Live Community Feed -->
+                <div id="panel-report" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Campus Safety Reporting</h2>
+                                <p class="text-xs text-slate-500">Report hazards to alert students & security</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Report Form -->
+                    <form id="safety-report-form" onsubmit="submitSafetyReport(event)" class="space-y-3 mb-5 pb-5 border-b border-slate-100">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Issue Category</label>
+                                <select id="report-category" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                                    <option value="Poor Lighting">💡 Poor Lighting</option>
+                                    <option value="Suspicious Activity">👁️ Suspicious Activity</option>
+                                    <option value="Broken Emergency Phone">☎️ Broken Emergency Phone</option>
+                                    <option value="Slippery / Unsafe Path">⚠️ Slippery / Unsafe Path</option>
+                                    <option value="Other Hazard">📌 Other Hazard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Campus Location</label>
+                                <select id="report-location" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                                    <option value="Oak Quad Walkway">Oak Quad Walkway</option>
+                                    <option value="West Parking Garage">West Parking Garage</option>
+                                    <option value="North Hall Rear Gate">North Hall Rear Gate</option>
+                                    <option value="Science Block Underpass">Science Block Underpass</option>
+                                    <option value="Sports Complex Trail">Sports Complex Trail</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Brief Description</label>
+                            <textarea id="report-description" rows="2" required placeholder="e.g., Two streetlights flickering near the library steps..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="report-anonymous" checked class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+                                <span class="text-xs font-medium text-slate-600">Submit Anonymously</span>
+                            </label>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition shadow-sm cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Post Safety Alert</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Live Campus Safety Alerts Feed -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                Recent Campus Safety Alerts
+                            </h3>
+                            <span id="alert-count-badge" class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">3 Active</span>
+                        </div>
+
+                        <div id="campus-alerts-feed" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                            <!-- Pre-populated Realistic Campus Alerts -->
+                            <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-bold text-amber-900">💡 Poor Lighting • West Parking Garage</span>
+                                    <span class="text-[10px] font-medium text-slate-500">18m ago</span>
+                                </div>
+                                <p class="text-xs text-slate-700 mb-1.5">Level 2 stairwell light is out. Security notified; use elevator or main ramp.</p>
+                                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                    <span>Reported by: Anonymous Student</span>
+                                    <span class="text-emerald-700 font-semibold"><i class="fa-solid fa-check-double"></i> Patrol Dispatched</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-bold text-slate-800">⚠️ Slippery / Unsafe Path • Oak Quad</span>
+                                    <span class="text-[10px] font-medium text-slate-500">1h ago</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mb-1.5">Sprinkler overflow near fountain tiles—watch your step on bikes/scooters.</p>
+                                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                    <span>Reported by: Rohan K.</span>
+                                    <span class="text-indigo-600 font-semibold">Verified by 4 students</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-bold text-slate-800">☎️ Broken Emergency Phone • Sports Trail</span>
+                                    <span class="text-[10px] font-medium text-slate-500">3h ago</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mb-1.5">Blue-light kiosk #4 handset unresponsive. Maintenance ticket #409 created.</p>
+                                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                                    <span>Reported by: Anonymous Student</span>
+                                    <span class="text-amber-700 font-semibold">Repair Scheduled</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: SOS 3-Second Countdown & Active Distress Modal -->
+    <div id="sos-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-rose-100">
+            <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <i class="fa-solid fa-tower-broadcast text-2xl"></i>
+            </div>
+            <h3 id="sos-modal-title" class="text-xl font-extrabold text-slate-900 mb-1">Triggering SOS Alert in...</h3>
+            <p id="sos-modal-subtitle" class="text-xs text-slate-500 mb-5">Preparing live GPS coordinates, medical profile & campus dispatch alert.</p>
+            
+            <div id="sos-countdown-circle" class="w-24 h-24 rounded-full bg-rose-600 text-white flex items-center justify-center text-4xl font-black mx-auto mb-6 shadow-lg shadow-rose-200">
+                3
+            </div>
+
+            <div id="sos-active-details" class="hidden text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-5 space-y-2 text-xs text-rose-900">
+                <p class="font-bold flex items-center gap-2"><i class="fa-solid fa-circle-check text-rose-600"></i> Campus Security Dispatch Alerted</p>
+                <p class="font-bold flex items-center gap-2"><i class="fa-solid fa-circle-check text-rose-600"></i> SMS + Live Map Sent to Priya Sharma (Mom)</p>
+                <p class="font-bold flex items-center gap-2"><i class="fa-solid fa-circle-check text-rose-600"></i> Location Locked: Oak Quad Walkway (26.8467° N)</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="cancelSOS()" id="sos-cancel-btn" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer">
+                    Cancel SOS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Simulated Quick-Dial Call & SMS Screen -->
+    <div id="call-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-700">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Live GPS Packet Attached</span>
+            </div>
+            
+            <div class="w-20 h-20 rounded-full bg-indigo-600/30 border-2 border-indigo-400 flex items-center justify-center mx-auto mb-4 text-3xl text-indigo-300">
+                <i class="fa-solid fa-phone-volume animate-pulse"></i>
+            </div>
+            
+            <h3 id="call-target-name" class="text-xl font-bold mb-1">Campus Security</h3>
+            <p id="call-target-sub" class="text-xs text-slate-400 mb-6">Connecting encrypted voice & location...</p>
+            
+            <div class="bg-slate-800/90 rounded-2xl p-3.5 mb-6 text-left text-xs text-slate-300 border border-slate-700">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">Auto-Transmitted Telemetry:</p>
+                <p>• Student: Aarav Sharma (#STU-2026-884)</p>
+                <p>• Location: Oak Quad → North Hall Dorms</p>
+                <p>• Battery: 84% • Blood Group: O+</p>
+            </div>
+
+            <button onclick="closeCallModal()" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-phone-slash"></i>
+                <span>End Simulated Call</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Full-Screen First Responder Medical ID View -->
+    <div id="responder-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-rose-600 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-star-of-life text-2xl"></i>
+                    <div>
+                        <h3 class="text-lg font-extrabold leading-tight">EMERGENCY MEDICAL ID</h3>
+                        <p class="text-xs text-rose-100">First Responder Lock-Screen View</p>
+                    </div>
+                </div>
+                <button onclick="closeResponderModal()" class="w-8 h-8 rounded-full bg-rose-700 hover:bg-rose-800 flex items-center justify-center text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl font-extrabold">
+                        AS
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-extrabold text-slate-900">Aarav Sharma</h4>
+                        <p class="text-xs text-slate-500">DOB: 14 Aug 2005 (Age 21) • Student ID: #STU-2026-884</p>
+                        <p class="text-xs font-semibold text-indigo-600 mt-0.5">North Hall Dorms, Room 312B</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+                        <span class="text-[11px] font-bold uppercase text-rose-600 block">Blood Type</span>
+                        <span class="text-2xl font-black text-slate-900">O+</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                        <span class="text-[11px] font-bold uppercase text-amber-700 block">Severe Allergies</span>
+                        <span class="text-sm font-extrabold text-slate-900">Penicillin, Peanuts</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="text-[11px] font-bold uppercase text-slate-500 block mb-1">Medical Conditions & Notes</span>
+                    <p class="text-xs font-medium text-slate-800 leading-relaxed">
+                        • Carries Auvi-Q / EpiPen auto-injector in front zipper pocket of backpack.<br>
+                        • Mild exercise-induced asthma (Albuterol inhaler).<br>
+                        • Campus Health Insurance: #UNIV-MED-99201
+                    </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase text-emerald-700 block">In Case of Emergency (ICE)</span>
+                        <p class="text-sm font-bold text-slate-900">Priya Sharma (Mother)</p>
+                        <p class="text-xs text-slate-600">+91 98765-43210</p>
+                    </div>
+                    <button onclick="closeResponderModal(); triggerQuickCall('Priya Sharma (ICE)', '+91 98765-43210', 'emerald')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-phone mr-1"></i> Call ICE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Application Logic -->
+    <script>
+        // --- 1. Toast Notification System (Replaces alert() cleanly) ---
+        function showToast(title, message, type = 'indigo') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                indigo: 'bg-slate-900 text-white border-indigo-500',
+                emerald: 'bg-emerald-900 text-white border-emerald-400',
+                rose: 'bg-rose-900 text-white border-rose-400',
+                amber: 'bg-amber-900 text-white border-amber-400'
+            };
+            const icons = {
+                indigo: 'fa-shield-halved text-indigo-400',
+                emerald: 'fa-circle-check text-emerald-400',
+                rose: 'fa-triangle-exclamation text-rose-400',
+                amber: 'fa-bell text-amber-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.indigo} transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.indigo} mt-0.5 text-base"></i>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold tracking-wide">${title}</p>
+                    <p class="text-xs text-slate-200 mt-0.5 leading-snug">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+
+        // --- 2. Emergency SOS Countdown Logic ---
+        let sosTimer = null;
+        let sosSeconds = 3;
+
+        function triggerSOS() {
+            const modal = document.getElementById('sos-modal');
+            const circle = document.getElementById('sos-countdown-circle');
+            const title = document.getElementById('sos-modal-title');
+            const subtitle = document.getElementById('sos-modal-subtitle');
+            const activeDetails = document.getElementById('sos-active-details');
+            const cancelBtn = document.getElementById('sos-cancel-btn');
+
+            sosSeconds = 3;
+            circle.textContent = sosSeconds;
+            circle.classList.remove('hidden');
+            activeDetails.classList.add('hidden');
+            title.textContent = 'Triggering SOS Alert in...';
+            subtitle.textContent = 'Preparing live GPS coordinates, medical profile & campus dispatch alert.';
+            cancelBtn.textContent = 'Cancel SOS';
+            cancelBtn.className = 'w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            clearInterval(sosTimer);
+            sosTimer = setInterval(() => {
+                sosSeconds--;
+                if (sosSeconds > 0) {
+                    circle.textContent = sosSeconds;
+                } else {
+                    clearInterval(sosTimer);
+                    circle.classList.add('hidden');
+                    title.textContent = 'SOS ALERT BROADCASTED';
+                    subtitle.textContent = 'Help is on the way. Keep your phone unlocked and nearby.';
+                    activeDetails.classList.remove('hidden');
+                    cancelBtn.textContent = 'Stand Down / Mark Safe';
+                    cancelBtn.className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer';
+                    showToast('SOS Emergency Active', 'Live GPS & Medical ID sent to Campus Security & Mom.', 'rose');
+                }
+            }, 1000);
+        }
+
+        function cancelSOS() {
+            clearInterval(sosTimer);
+            const modal = document.getElementById('sos-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            showToast('SOS Deactivated', 'Emergency broadcast cancelled and contacts updated.', 'indigo');
+        }
+
+        // --- 3. Simulated Quick-Dial Modal ---
+        function triggerQuickCall(name, subtext) {
+            document.getElementById('call-target-name').textContent = name;
+            document.getElementById('call-target-sub').textContent = subtext;
+            const modal = document.getElementById('call-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCallModal() {
+            const modal = document.getElementById('call-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            showToast('Call Ended', 'Trip telemetry log saved to safety history.', 'indigo');
+        }
+
+        // --- 4. Voluntary Location Sharing Toggle & Copy Link ---
+        function toggleLocationSharing() {
+            const isChecked = document.getElementById('share-location-toggle').checked;
+            const label = document.getElementById('share-status-label');
+            const mapContainer = document.getElementById('live-map-container');
+            const livePill = document.getElementById('live-pill');
+
+            if (isChecked) {
+                label.textContent = 'Sharing Live';
+                label.className = 'ms-3 text-xs font-bold text-emerald-700';
+                mapContainer.classList.remove('opacity-60', 'grayscale');
+                livePill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm';
+                livePill.innerHTML = '<span class="w-2 h-2 rounded-full bg-white animate-ping"></span><span>GPS Active • High Accuracy</span>';
+                showToast('Live Location Enabled', 'Priya Sharma (Mom) can now view your campus route.', 'emerald');
+            } else {
+                label.textContent = 'Paused (Private)';
+                label.className = 'ms-3 text-xs font-bold text-slate-500';
+                mapContainer.classList.add('opacity-60', 'grayscale');
+                livePill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-600 text-white text-xs font-semibold shadow-sm';
+                livePill.innerHTML = '<i class="fa-solid fa-eye-slash"></i><span>Location Sharing Paused</span>';
+                showToast('Location Sharing Paused', 'Your real-time coordinates are now private.', 'indigo');
+            }
+        }
+
+        function copyTrackingLink() {
+            const input = document.getElementById('tracking-link-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Tracking Link Copied', 'Shareable live route link copied to clipboard!', 'indigo');
+        }
+
+        // --- 5. Safe Arrival Notifications & Walk Check-In ---
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateDestination() {
+            const select = document.getElementById('destination-select');
+            const selectedOption = select.options[select.selectedIndex];
+            const dest = selectedOption.value;
+            const eta = selectedOption.getAttribute('data-eta');
+
+            document.getElementById('map-dest-label').textContent = dest;
+            document.getElementById('eta-badge').textContent = `${eta} ETA`;
+        }
+
+        function startSafeWalk() {
+            const dest = document.getElementById('destination-select').value;
+            const badge = document.getElementById('walk-status-badge');
+            const marker = document.getElementById('student-marker');
+            
+            badge.textContent = 'Trip in Progress';
+            badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+            marker.style.left = '42%';
+            marker.style.top = '42%';
+
+            const logList = document.getElementById('arrival-log-list');
+            const item = document.createElement('li');
+            item.className = 'flex items-start justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-indigo-100';
+            item.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-indigo-500"></i>
+                    <span class="text-slate-700">Started Safe Walk to <strong>${dest}</strong> • Link shared</span>
+                </div>
+                <span class="text-[11px] text-slate-400 shrink-0">${getCurrentTime()}</span>
+            `;
+            logList.prepend(item);
+
+            showToast('Safe Walk Started', `Monitoring your route to ${dest}.`, 'indigo');
+        }
+
+        function confirmSafeArrival() {
+            const dest = document.getElementById('destination-select').value;
+            const badge = document.getElementById('walk-status-badge');
+            const marker = document.getElementById('student-marker');
+
+            badge.textContent = 'Arrived Safely ✓';
+            badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+            
+            // Move marker to destination pin
+            marker.style.left = '88%';
+            marker.style.top = '28%';
+            document.getElementById('eta-badge').textContent = 'Arrived';
+
+            const logList = document.getElementById('arrival-log-list');
+            const item = document.createElement('li');
+            item.className = 'flex items-start justify-between gap-2 text-xs bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200';
+            item.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span class="text-slate-800">Arrived safely at <strong>${dest}</strong> • Notified Mom</span>
+                </div>
+                <span class="text-[11px] text-emerald-700 font-semibold shrink-0">${getCurrentTime()}</span>
+            `;
+            logList.prepend(item);
+
+            showToast('Safe Arrival Sent! 🎉', `Priya Sharma (Mom) notified that you reached ${dest}.`, 'emerald');
+        }
+
+        // --- 6. Emergency Medical ID Modal & Clipboard ---
+        function openResponderModal() {
+            const modal = document.getElementById('responder-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResponderModal() {
+            const modal = document.getElementById('responder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyMedicalSummary() {
+            const summary = "EMERGENCY ID: Aarav Sharma (#STU-2026-884) | Blood: O+ | Allergies: Penicillin, Peanuts | Dorm: North Hall 312B | ICE: Priya Sharma +91 98765-43210";
+            const tempInput = document.createElement('textarea');
+            tempInput.value = summary;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Medical ID Copied', 'Vital emergency details copied to clipboard.', 'indigo');
+        }
+
+        // --- 7. Campus Safety Reporting Form & Live Feed ---
+        let alertCounter = 3;
+
+        function submitSafetyReport(event) {
+            event.preventDefault();
+            const category = document.getElementById('report-category').value;
+            const location = document.getElementById('report-location').value;
+            const description = document.getElementById('report-description').value.trim();
+            const isAnon = document.getElementById('report-anonymous').checked;
+
+            if (!description) return;
+
+            const emojiMap = {
+                'Poor Lighting': '💡',
+                'Suspicious Activity': '👁️',
+                'Broken Emergency Phone': '☎️',
+                'Slippery / Unsafe Path': '⚠️',
+                'Other Hazard': '📌'
+            };
+
+            const feed = document.getElementById('campus-alerts-feed');
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 transition-all';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-indigo-950">${emojiMap[category] || '📌'} ${category} • ${location}</span>
+                    <span class="text-[10px] font-bold text-indigo-600">Just now</span>
+                </div>
+                <p class="text-xs text-slate-700 mb-1.5">${escapeHTML(description)}</p>
+                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                    <span>Reported by: ${isAnon ? 'Anonymous Student' : 'Aarav Sharma'}</span>
+                    <span class="text-emerald-700 font-semibold"><i class="fa-solid fa-shield-halved"></i> Sent to Campus Dispatch</span>
+                </div>
+            `;
+
+            feed.prepend(card);
+            alertCounter++;
+            document.getElementById('alert-count-badge').textContent = `${alertCounter} Active`;
+
+            // Reset description field
+            document.getElementById('report-description').value = '';
+            showToast('Safety Report Published', `Alert posted for ${location} and routed to Campus Security.`, 'amber');
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // --- 8. Mobile Responsive Tab Filter ---
+        function switchMobileTab(tab) {
+            const panels = {
+                trip: document.getElementById('panel-trip'),
+                medical: document.getElementById('panel-medical'),
+                report: document.getElementById('panel-report')
+            };
+            const buttons = ['all', 'trip', 'medical', 'report'];
+
+            buttons.forEach(btn => {
+                const el = document.getElementById(`mob-tab-${btn}`);
+                if (btn === tab) {
+                    el.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition';
+                } else {
+                    el.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition';
+                }
+            });
+
+            if (tab === 'all') {
+                Object.values(panels).forEach(p => p.classList.remove('hidden'));
+            } else {
+                Object.entries(panels).forEach(([key, p]) => {
+                    if (key === tab) p.classList.remove('hidden');
+                    else p.classList.add('hidden');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
